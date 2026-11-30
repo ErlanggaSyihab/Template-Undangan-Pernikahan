@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayu & Bagas — Undangan Pernikahan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EEE5;
+    --ink:#17140F;
+    --wine:#8C3346;
+    --sand:#C9BBA0;
+    --line: rgba(23,20,15,.14);
+    --line-light: rgba(242,238,229,.22);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--cream); color:var(--ink);
+    font-family:'Inter', sans-serif; font-weight:400;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  .serif{ font-family:'Fraunces', serif; }
+  .italic{ font-style:italic; }
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  .container{ width:100%; max-width:1180px; margin:0 auto; padding:0 24px; }
+  .eyebrow{
+    font-size:.72rem; letter-spacing:.28em; text-transform:uppercase; font-weight:600;
+    color:var(--wine);
+  }
+  .eyebrow.on-dark{ color:var(--sand); }
+  section{ padding:120px 0; position:relative; }
+  .hl{ font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight:500; line-height:1.05; }
+
+  ::selection{ background:var(--wine); color:var(--cream); }
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+  /* ---------- PRELOADER ---------- */
+  #preloader{
+    position:fixed; inset:0; background:var(--ink); color:var(--cream);
+    z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition:transform .9s cubic-bezier(.76,0,.24,1); gap:18px;
+  }
+  #preloader.done{ transform:translateY(-100%); }
+  #preloader .pl-num{ font-family:'Fraunces',serif; font-weight:300; font-size:4rem; font-variant-numeric:tabular-nums; }
+  #preloader .pl-label{ font-size:.7rem; letter-spacing:.3em; text-transform:uppercase; color:var(--sand); }
+  #preloader .pl-bar{ width:180px; height:1px; background:var(--line-light); position:relative; }
+  #preloader .pl-bar-fill{ position:absolute; left:0; top:0; height:100%; width:0%; background:var(--wine); }
+
+  /* ---------- NAV ---------- */
+  #nav{
+    position:fixed; top:0; left:0; right:0; z-index:900;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 28px; mix-blend-mode:difference; color:#fff;
+    font-size:.78rem; letter-spacing:.1em; text-transform:uppercase;
+  }
+  #nav .brand{ font-family:'Fraunces',serif; font-style:italic; font-size:1.05rem; letter-spacing:0; text-transform:none; }
+  #nav .links{ display:flex; gap:26px; }
+  #nav .links a{ opacity:.85; transition:opacity .2s; }
+  #nav .links a:hover{ opacity:1; }
+  @media (max-width:700px){ #nav .links{ display:none; } }
+
+  /* ---------- HERO (split) ---------- */
+  #hero{ padding:0; min-height:100vh; display:grid; grid-template-columns:1fr 1fr; }
+  #hero .hero-left{
+    display:flex; flex-direction:column; justify-content:center; padding:0 56px; gap:22px;
+  }
+  #hero .names{ font-family:'Fraunces',serif; font-weight:400; font-style:italic; font-size: clamp(3rem,7vw,5.4rem); line-height:.98; }
+  #hero .names b{ display:block; font-weight:500; font-style:normal; }
+  #hero .meta{ display:flex; flex-direction:column; gap:4px; font-size:.85rem; color:#514c40; letter-spacing:.03em; }
+  #hero .meta strong{ color:var(--ink); font-weight:600; }
+  #hero .scroll-cue{ font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--wine); display:flex; align-items:center; gap:10px; }
+  #hero .scroll-cue .ln{ width:34px; height:1px; background:var(--wine); animation:pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{opacity:.4} 50%{opacity:1} }
+
+  .hero-photo{
+    position:relative; background:var(--ink); cursor:pointer; overflow:hidden;
+  }
+  .hero-photo img{ width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .5s; }
+  .hero-photo.has-img img{ opacity:1; }
+  .hero-photo .ph-empty{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--sand); gap:10px; text-align:center; padding:20px;
+  }
+  .hero-photo.has-img .ph-empty{ display:none; }
+  .hero-photo .ph-empty svg{ width:34px; height:34px; opacity:.7; }
+  .hero-photo .ph-empty span{ font-size:.72rem; letter-spacing:.2em; text-transform:uppercase; }
+  .hero-photo::after{
+    content:""; position:absolute; inset:0; border-left:1px solid var(--line-light); pointer-events:none;
+  }
+  @media (max-width:860px){
+    #hero{ grid-template-columns:1fr; }
+    .hero-photo{ height:52vh; order:-1; }
+    #hero .hero-left{ padding:64px 26px 48px; }
+  }
+
+  /* ---------- MARQUEE (signature strip) ---------- */
+  .marquee-strip{
+    background:var(--wine); color:var(--cream); overflow:hidden; white-space:nowrap;
+    padding:16px 0; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink);
+  }
+  .marquee-track{ display:inline-flex; gap:2.2rem; animation:scrollLeft 26s linear infinite; }
+  .marquee-track span{
+    font-family:'Fraunces',serif; font-style:italic; font-size:1.05rem; letter-spacing:.02em;
+    display:inline-flex; align-items:center; gap:2.2rem;
+  }
+  .marquee-track span::after{ content:"✦"; font-style:normal; font-size:.75rem; margin-left:2.2rem; color:var(--sand); }
+  @keyframes scrollLeft{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  /* ---------- COUNTDOWN ---------- */
+  #countdown{ background:var(--ink); color:var(--cream); text-align:center; padding:96px 0; }
+  #countdown .cd-grid{ display:flex; justify-content:center; gap:0; margin-top:44px; flex-wrap:wrap; }
+  .cd-cell{ padding:0 34px; border-left:1px solid var(--line-light); }
+  .cd-cell:first-child{ border-left:none; }
+  .cd-num{ font-family:'Fraunces',serif; font-weight:300; font-size:clamp(2.4rem,6vw,4rem); font-variant-numeric:tabular-nums; }
+  .cd-label{ font-size:.68rem; letter-spacing:.25em; text-transform:uppercase; color:var(--sand); margin-top:6px; }
+  @media (max-width:560px){ .cd-cell{ padding:0 16px; } }
+
+  /* ---------- COUPLE ---------- */
+  .couple-row{ display:grid; grid-template-columns:1fr 1fr; gap:0; align-items:center; margin-top:70px; }
+  .couple-row:nth-child(even) .cp-photo{ order:2; }
+  .cp-photo{
+    aspect-ratio:4/5; background:#e7e0d0; cursor:pointer; position:relative; overflow:hidden;
+  }
+  .cp-photo img{ width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s; }
+  .cp-photo.has-img img{ opacity:1; }
+  .cp-photo .ph-empty{ position:absolute; inset:0; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center; color:#8a806c; }
+  .cp-photo.has-img .ph-empty{ display:none; }
+  .cp-photo .ph-empty svg{ width:28px; height:28px; opacity:.6; }
+  .cp-text{ padding:40px 60px; }
+  .cp-role{ font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; color:var(--wine); font-weight:600; }
+  .cp-name{ font-family:'Fraunces',serif; font-weight:500; font-size:clamp(1.9rem,3.4vw,2.6rem); margin:.3rem 0 .9rem; }
+  .cp-parents{ font-size:.95rem; color:#514c40; line-height:1.7; }
+  @media (max-width:760px){
+    .couple-row{ grid-template-columns:1fr; }
+    .couple-row:nth-child(even) .cp-photo{ order:0; }
+    .cp-text{ padding:34px 26px; }
+  }
+
+  /* ---------- STORY ---------- */
+  #story{ background:#EAE3D3; }
+  .story-grid{ margin-top:70px; display:flex; flex-direction:column; }
+  .story-row{ display:grid; grid-template-columns:120px 1fr; gap:28px; padding:34px 0; border-top:1px solid var(--line); align-items:baseline; }
+  .story-row:last-child{ border-bottom:1px solid var(--line); }
+  .story-year{ font-family:'Fraunces',serif; font-style:italic; font-size:1.6rem; color:var(--wine); }
+  .story-title{ font-size:1.3rem; font-weight:600; margin-bottom:6px; }
+  .story-text{ color:#514c40; max-width:560px; line-height:1.7; }
+  @media (max-width:600px){ .story-row{ grid-template-columns:1fr; gap:6px; } }
+
+  /* ---------- EVENTS ---------- */
+  .events-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); margin-top:60px; border:1px solid var(--line); }
+  .ev-card{ background:var(--cream); padding:48px 40px; }
+  .ev-idx{ font-family:'Fraunces',serif; font-style:italic; color:var(--wine); font-size:1rem; }
+  .ev-title{ font-family:'Fraunces',serif; font-weight:500; font-size:1.9rem; margin:.6rem 0 1rem; }
+  .ev-detail{ color:#514c40; line-height:1.9; font-size:.98rem; }
+  .ev-detail b{ color:var(--ink); }
+  @media (max-width:700px){ .events-grid{ grid-template-columns:1fr; } .ev-card{ padding:38px 26px; } }
+
+  /* ---------- GALLERY (masonry-ish) ---------- */
+  #gallery{ background:var(--ink); color:var(--cream); }
+  .gal-grid{
+    display:grid; grid-template-columns:repeat(4, 1fr); grid-auto-rows:140px; gap:6px; margin-top:60px;
+  }
+  .gal-slot{
+    position:relative; background:#25221A; cursor:pointer; overflow:hidden; border:1px solid var(--line-light);
+  }
+  .gal-slot img{ width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s, transform .5s; }
+  .gal-slot.has-img img{ opacity:1; }
+  .gal-slot:hover img{ transform:scale(1.05); }
+  .gal-slot .plus{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Fraunces',serif; font-size:1.6rem; color:var(--sand); }
+  .gal-slot.has-img .plus{ display:none; }
+  .g1{ grid-column:span 2; grid-row:span 2; }
+  .g4{ grid-column:span 2; }
+  .g6{ grid-column:span 2; grid-row:span 2; }
+  @media (max-width:700px){
+    .gal-grid{ grid-template-columns:repeat(2,1fr); grid-auto-rows:130px; }
+    .g1,.g6{ grid-column:span 2; grid-row:span 1; }
+  }
+
+  /* ---------- GIFT ---------- */
+  #gift{ text-align:center; }
+  .gift-card{
+    max-width:420px; margin:50px auto 0; border:1px solid var(--line); padding:44px 36px; position:relative;
+  }
+  .gift-card::before{ content:"✦"; position:absolute; top:-11px; left:50%; transform:translateX(-50%); background:var(--cream); padding:0 10px; color:var(--wine); }
+  .gift-bank{ font-size:.7rem; letter-spacing:.2em; text-transform:uppercase; color:var(--wine); font-weight:600; }
+  .gift-num{ font-family:'Fraunces',serif; font-size:1.6rem; margin:.6rem 0; letter-spacing:.03em; }
+  .gift-owner{ color:#514c40; font-size:.9rem; margin-bottom:1.4rem; }
+  .btn-line{
+    border:1px solid var(--ink); background:transparent; padding:.7rem 1.8rem; font-size:.78rem;
+    letter-spacing:.15em; text-transform:uppercase; cursor:pointer; transition:.25s; font-family:'Inter',sans-serif; font-weight:600;
+  }
+  .btn-line:hover{ background:var(--ink); color:var(--cream); }
+  .btn-fill{
+    border:1px solid var(--wine); background:var(--wine); color:#fff; padding:.85rem 2.2rem; font-size:.78rem;
+    letter-spacing:.15em; text-transform:uppercase; cursor:pointer; transition:.25s; font-family:'Inter',sans-serif; font-weight:600;
+  }
+  .btn-fill:hover{ background:transparent; color:var(--wine); }
+
+  /* ---------- RSVP ---------- */
+  #rsvp{ background:#EAE3D3; }
+  .rsvp-wrap{ display:grid; grid-template-columns:1fr 1.1fr; gap:70px; margin-top:60px; align-items:start; }
+  .rsvp-form-box label{ font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:#514c40; display:block; margin-bottom:8px; }
+  .field{ margin-bottom:26px; }
+  .field input, .field select, .field textarea{
+    width:100%; border:none; border-bottom:1px solid var(--ink); background:transparent;
+    padding:.5rem 0; font-family:'Inter',sans-serif; font-size:1rem; color:var(--ink); outline:none;
+  }
+  .field textarea{ resize:vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus{ border-bottom-color:var(--wine); }
+  .rsvp-list-box{ border-left:1px solid var(--line); padding-left:40px; max-height:420px; overflow:auto; }
+  .rsvp-entry{ padding:18px 0; border-bottom:1px solid var(--line); }
+  .rsvp-entry .rn{ font-weight:600; }
+  .rsvp-entry .rs{ font-size:.68rem; letter-spacing:.15em; text-transform:uppercase; color:var(--wine); }
+  .rsvp-entry .rm{ margin-top:6px; color:#514c40; font-size:.92rem; line-height:1.6; }
+  .rsvp-empty{ color:#8a806c; font-size:.9rem; font-style:italic; }
+  @media (max-width:800px){ .rsvp-wrap{ grid-template-columns:1fr; gap:40px; } .rsvp-list-box{ border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:24px; } }
+
+  /* ---------- CLOSING ---------- */
+  #closing{ background:var(--ink); color:var(--cream); text-align:center; padding:140px 24px; }
+  #closing .cl-mark{ color:var(--wine); font-size:1.4rem; margin-bottom:20px; }
+  #closing .cl-text{ font-family:'Fraunces',serif; font-style:italic; font-size:clamp(1.6rem,3.4vw,2.4rem); max-width:640px; margin:0 auto; line-height:1.5; }
+  #closing .cl-names{ margin-top:34px; font-family:'Fraunces',serif; font-weight:500; letter-spacing:.05em; font-size:1.3rem; }
+
+  /* ---------- MUSIC ---------- */
+  #musicToggle{
+    position:fixed; bottom:24px; right:24px; z-index:800; width:50px; height:50px; border-radius:50%;
+    background:var(--wine); color:#fff; border:none; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; box-shadow:0 6px 20px rgba(0,0,0,.25);
+  }
+  #musicToggle svg{ width:20px; height:20px; }
+  .spin{ animation:spin 4s linear infinite; }
+  @keyframes spin{ from{transform:rotate(0)} to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+
+<!-- ============ PRELOADER ============ -->
+<div id="preloader">
+  <div class="pl-label">Undangan Pernikahan</div>
+  <div class="pl-num" id="plNum">0</div>
+  <div class="pl-bar"><div class="pl-bar-fill" id="plBarFill"></div></div>
+</div>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <div class="brand">Ayu &amp; Bagas</div>
+  <div class="links">
+    <a href="#couple">Mempelai</a>
+    <a href="#story">Kisah</a>
+    <a href="#events">Acara</a>
+    <a href="#gallery">Galeri</a>
+    <a href="#rsvp">RSVP</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header id="hero">
+  <div class="hero-left">
+    <div class="eyebrow">The Wedding Of</div>
+    <div class="names">Ayu<b>&amp; Bagas</b></div>
+    <div class="meta">
+      <div><strong>Sabtu, 14 November 2026</strong></div>
+      <div>Bandung, Jawa Barat</div>
+      <div id="heroGuestLine" style="margin-top:10px; display:none;">Kepada Yth. <strong id="heroGuestName"></strong></div>
+    </div>
+    <div class="scroll-cue"><div class="ln"></div>Gulir untuk membuka</div>
+  </div>
+  <div class="hero-photo" id="heroPhoto">
+    <img id="heroPhotoImg" alt="Foto pasangan">
+    <div class="ph-empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-4-4-9 8"/></svg>
+      <span>Klik untuk unggah foto</span>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span>Save the Date — 14 November 2026 — Bandung</span>
+    <span>Save the Date — 14 November 2026 — Bandung</span>
+    <span>Save the Date — 14 November 2026 — Bandung</span>
+    <span>Save the Date — 14 November 2026 — Bandung</span>
+  </div>
+</div>
+
+<!-- ============ COUNTDOWN ============ -->
+<section id="countdown">
+  <div class="container reveal">
+    <div class="eyebrow on-dark">Menghitung Hari</div>
+    <div class="hl">Menuju Hari Bahagia</div>
+    <div class="cd-grid">
+      <div class="cd-cell"><div class="cd-num" id="cd-d">00</div><div class="cd-label">Hari</div></div>
+      <div class="cd-cell"><div class="cd-num" id="cd-h">00</div><div class="cd-label">Jam</div></div>
+      <div class="cd-cell"><div class="cd-num" id="cd-m">00</div><div class="cd-label">Menit</div></div>
+      <div class="cd-cell"><div class="cd-num" id="cd-s">00</div><div class="cd-label">Detik</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COUPLE ============ -->
+<section id="couple">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">Mempelai</div>
+      <div class="hl">Kedua Mempelai</div>
+    </div>
+
+    <div class="couple-row reveal">
+      <div class="cp-photo" data-target="photoBride">
+        <img id="photoBride" alt="Foto Mempelai Wanita">
+        <div class="ph-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-4-4-9 8"/></svg>
+          <span style="font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;">Unggah foto</span>
+        </div>
+      </div>
+      <div class="cp-text">
+        <div class="cp-role">Mempelai Wanita</div>
+        <div class="cp-name serif">Ayu Lestari</div>
+        <div class="cp-parents">Putri dari<br>Bapak Slamet Riyadi &amp; Ibu Wulandari</div>
+      </div>
+    </div>
+
+    <div class="couple-row reveal">
+      <div class="cp-photo" data-target="photoGroom">
+        <img id="photoGroom" alt="Foto Mempelai Pria">
+        <div class="ph-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-4-4-9 8"/></svg>
+          <span style="font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;">Unggah foto</span>
+        </div>
+      </div>
+      <div class="cp-text">
+        <div class="cp-role">Mempelai Pria</div>
+        <div class="cp-name serif">Bagas Prasetyo</div>
+        <div class="cp-parents">Putra dari<br>Bapak Hario Prasetyo &amp; Ibu Ningsih</div>
+      </div>
+    </div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*" style="display:none">
+</section>
+
+<!-- ============ STORY ============ -->
+<section id="story">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">Perjalanan</div>
+      <div class="hl">Kisah Cinta</div>
+    </div>
+    <div class="story-grid reveal">
+      <div class="story-row">
+        <div class="story-year serif">2019</div>
+        <div><div class="story-title">Pertama Bertemu</div><div class="story-text">Dipertemukan di sebuah acara kampus, obrolan singkat berubah menjadi pertemanan yang hangat.</div></div>
+      </div>
+      <div class="story-row">
+        <div class="story-year serif">2021</div>
+        <div><div class="story-title">Menjalin Kasih</div><div class="story-text">Setelah dua tahun saling mengenal, kami memutuskan melangkah bersama menjalani hubungan yang lebih serius.</div></div>
+      </div>
+      <div class="story-row">
+        <div class="story-year serif">2026</div>
+        <div><div class="story-title">Lamaran</div><div class="story-text">Di hadapan keluarga tercinta, sebuah janji suci diucapkan sebagai awal menuju pernikahan.</div></div>
+      </div>
+      <div class="story-row">
+        <div class="story-year serif">Nov 2026</div>
+        <div><div class="story-title">Hari Bahagia</div><div class="story-text">Dengan restu Tuhan dan kedua orang tua, kami akan resmi menjadi satu.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EVENTS ============ -->
+<section id="events">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">Rangkaian Acara</div>
+      <div class="hl">Waktu &amp; Tempat</div>
+    </div>
+    <div class="events-grid reveal">
+      <div class="ev-card">
+        <div class="ev-idx">01</div>
+        <div class="ev-title serif">Akad Nikah</div>
+        <div class="ev-detail">
+          <b>Sabtu, 14 November 2026</b><br>
+          08.00 – 10.00 WIB<br>
+          Kediaman Mempelai Wanita<br>
+          Jl. Merdeka No. 10, Bandung
+        </div>
+      </div>
+      <div class="ev-card">
+        <div class="ev-idx">02</div>
+        <div class="ev-title serif">Resepsi</div>
+        <div class="ev-detail">
+          <b>Sabtu, 14 November 2026</b><br>
+          11.00 – 14.00 WIB<br>
+          Gedung Serbaguna Puspa Ayu<br>
+          Jl. Diponegoro No. 25, Bandung
+        </div>
+      </div>
+    </div>
+    <div class="text-center reveal" style="text-align:center; margin-top:32px;">
+      <a href="https://maps.google.com/?q=Bandung" target="_blank" rel="noopener" class="btn-line">Lihat Lokasi di Peta</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GALLERY ============ -->
+<section id="gallery">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow on-dark">Momen</div>
+      <div class="hl">Galeri Foto</div>
+      <p style="color:var(--sand); margin-top:10px; font-size:.9rem;">Klik kotak untuk mengunggah foto kenangan Anda</p>
+    </div>
+    <div class="gal-grid reveal">
+      <div class="gal-slot g1" data-idx="1"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot" data-idx="2"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot" data-idx="3"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot g4" data-idx="4"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot" data-idx="5"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot g6" data-idx="6"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot" data-idx="7"><span class="plus">+</span><img alt=""></div>
+      <div class="gal-slot" data-idx="8"><span class="plus">+</span><img alt=""></div>
+    </div>
+  </div>
+  <input type="file" id="galFileInput" accept="image/*" style="display:none">
+</section>
+
+<!-- ============ GIFT ============ -->
+<section id="gift">
+  <div class="container reveal">
+    <div class="eyebrow">Tanda Kasih</div>
+    <div class="hl">Kirim Hadiah</div>
+    <p style="color:#514c40; max-width:480px; margin:16px auto 0;">Doa restu Anda adalah karunia yang berarti. Namun jika ingin memberi tanda kasih, dapat melalui:</p>
+    <div class="gift-card">
+      <div class="gift-bank">Bank Mandiri</div>
+      <div class="gift-num serif">123-456-7890</div>
+      <div class="gift-owner">a.n. Ayu Lestari</div>
+      <button class="btn-line" onclick="copyText('1234567890', this)">Salin Nomor Rekening</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RSVP ============ -->
+<section id="rsvp">
+  <div class="container">
+    <div class="reveal">
+      <div class="eyebrow">Konfirmasi Kehadiran</div>
+      <div class="hl">RSVP &amp; Ucapan</div>
+    </div>
+    <div class="rsvp-wrap reveal">
+      <form id="rsvpForm" class="rsvp-form-box">
+        <div class="field">
+          <label>Nama</label>
+          <input type="text" id="rsvpName" required placeholder="Nama Anda">
+        </div>
+        <div class="field">
+          <label>Konfirmasi Kehadiran</label>
+          <select id="rsvpStatus">
+            <option value="Hadir">Insya Allah Hadir</option>
+            <option value="Tidak Hadir">Tidak Dapat Hadir</option>
+            <option value="Ragu">Masih Ragu</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ucapan &amp; Doa</label>
+          <textarea id="rsvpMessage" rows="3" placeholder="Tuliskan doa dan ucapan Anda..."></textarea>
+        </div>
+        <button type="submit" class="btn-fill">Kirim</button>
+      </form>
+      <div class="rsvp-list-box">
+        <label style="font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:#514c40; display:block; margin-bottom:16px;">Ucapan Masuk</label>
+        <div id="rsvpList"><div class="rsvp-empty">Belum ada ucapan. Jadilah yang pertama.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING ============ -->
+<section id="closing">
+  <div class="cl-mark">✦</div>
+  <div class="cl-text">"Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu."</div>
+  <div class="cl-names">Ayu &amp; Bagas</div>
+</section>
+
+<!-- ============ MUSIC ============ -->
+<button id="musicToggle" title="Putar/Hentikan musik">
+  <svg id="musicIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="18" r="3"/><circle cx="19" cy="16" r="3"/><path d="M12 18V4l9-2v13"/></svg>
+</button>
+<audio id="bgMusic" loop>
+  <!-- Ganti src di bawah dengan file musik pilihan Anda -->
+  <source src="" type="audio/mpeg">
+</audio>
+
+<script>
+  // ============ Preloader ============
+  const plNum = document.getElementById('plNum');
+  const plBarFill = document.getElementById('plBarFill');
+  const preloader = document.getElementById('preloader');
+  let pct = 0;
+  const plInterval = setInterval(() => {
+    pct += Math.floor(Math.random()*12)+6;
+    if(pct >= 100){ pct = 100; clearInterval(plInterval); setTimeout(()=> preloader.classList.add('done'), 350); }
+    plNum.textContent = pct;
+    plBarFill.style.width = pct + '%';
+  }, 140);
+
+  // ============ Nama tamu dari URL (?to=Nama) ============
+  const params = new URLSearchParams(window.location.search);
+  const guest = params.get('to');
+  if(guest){
+    document.getElementById('heroGuestName').textContent = decodeURIComponent(guest);
+    document.getElementById('heroGuestLine').style.display = 'block';
+  }
+
+  // ============ Scroll reveal ============
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if(en.isIntersecting){ en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+  }, { threshold:.15 });
+  revealEls.forEach(el => io.observe(el));
+
+  // ============ Musik ============
+  const bgMusic = document.getElementById('bgMusic');
+  const musicBtn = document.getElementById('musicToggle');
+  const musicIcon = document.getElementById('musicIcon');
+  musicBtn.addEventListener('click', () => {
+    if(bgMusic.paused){ bgMusic.play().catch(()=>{}); musicIcon.classList.add('spin'); }
+    else { bgMusic.pause(); musicIcon.classList.remove('spin'); }
+  });
+
+  // ============ Countdown ============
+  const weddingDate = new Date('2026-11-14T08:00:00');
+  function updateCountdown(){
+    const now = new Date();
+    let diff = weddingDate - now;
+    if(diff < 0) diff = 0;
+    const d = Math.floor(diff / (1000*60*60*24));
+    const h = Math.floor((diff / (1000*60*60)) % 24);
+    const m = Math.floor((diff / (1000*60)) % 60);
+    const s = Math.floor((diff / 1000) % 60);
+    document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // ============ Upload foto hero ============
+  const heroPhoto = document.getElementById('heroPhoto');
+  const heroPhotoImg = document.getElementById('heroPhotoImg');
+  const fileInput = document.getElementById('fileInput');
+  let currentTarget = null; // 'hero' or slot element
+
+  heroPhoto.addEventListener('click', () => { currentTarget = 'hero'; fileInput.click(); });
+  document.querySelectorAll('.cp-photo').forEach(slot => {
+    slot.addEventListener('click', () => { currentTarget = slot; fileInput.click(); });
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file || !currentTarget) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if(currentTarget === 'hero'){
+        heroPhotoImg.src = ev.target.result;
+        heroPhoto.classList.add('has-img');
+      } else {
+        const imgId = currentTarget.getAttribute('data-target');
+        const img = document.getElementById(imgId);
+        img.src = ev.target.result;
+        currentTarget.classList.add('has-img');
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ============ Upload foto galeri ============
+  const galFileInput = document.getElementById('galFileInput');
+  let currentGalSlot = null;
+  document.querySelectorAll('.gal-slot').forEach(slot => {
+    slot.addEventListener('click', () => { currentGalSlot = slot; galFileInput.click(); });
+  });
+  galFileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file || !currentGalSlot) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = currentGalSlot.querySelector('img');
+      img.src = ev.target.result;
+      currentGalSlot.classList.add('has-img');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // ============ Salin nomor rekening ============
+  function copyText(text, btn){
+    navigator.clipboard.writeText(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Tersalin!';
+      setTimeout(() => { btn.textContent = original; }, 1800);
+    });
+  }
+
+  // ============ RSVP ============
+  const rsvpForm = document.getElementById('rsvpForm');
+  const rsvpList = document.getElementById('rsvpList');
+  let entries = [];
+  rsvpForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('rsvpName').value.trim();
+    const status = document.getElementById('rsvpStatus').value;
+    const message = document.getElementById('rsvpMessage').value.trim();
+    if(!name) return;
+    entries.unshift({name, status, message});
+    renderEntries();
+    rsvpForm.reset();
+  });
+  function renderEntries(){
+    if(entries.length === 0){ rsvpList.innerHTML = '<div class="rsvp-empty">Belum ada ucapan. Jadilah yang pertama.</div>'; return; }
+    rsvpList.innerHTML = entries.map(en => `
+      <div class="rsvp-entry">
+        <span class="rn">${escapeHtml(en.name)}</span> — <span class="rs">${escapeHtml(en.status)}</span>
+        ${en.message ? `<div class="rm">${escapeHtml(en.message)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+  function escapeHtml(str){
+    const d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+</script>
+</body>
+</html>
